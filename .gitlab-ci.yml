@@ -1,0 +1,41 @@
+stages:
+  - test
+  - build
+  - docker
+
+variables:
+  IMAGE_NAME: "$CI_REGISTRY_IMAGE/backend"
+  IMAGE_TAG: "$CI_COMMIT_SHORT_SHA"
+
+test_app:
+  stage: test
+  image: node:20-alpine
+  script:
+    - cd app
+    - npm install
+    - npm test
+
+build_app:
+  stage: build
+  image: node:20-alpine
+  script:
+    - cd app
+    - npm install
+    - npm run test
+  artifacts:
+    paths:
+      - app/
+    expire_in: 1 hour
+
+docker_build_push:
+  stage: docker
+  image: docker:25
+  services:
+    - docker:25-dind
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" "$CI_REGISTRY" --password-stdin
+  script:
+    - docker build -t $IMAGE_NAME:$IMAGE_TAG ./app
+    - docker push $IMAGE_NAME:$IMAGE_TAG
+  only:
+    - main

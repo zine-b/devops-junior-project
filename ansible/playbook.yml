@@ -1,0 +1,10 @@
+- name: Test Ansible
+  hosts: servers
+
+  tasks:
+    - name: Ping localhost
+      ping:
+
+    - name: Show message
+      debug:
+        msg: "Ansible fonctionne correctement"
